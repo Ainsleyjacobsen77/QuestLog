@@ -1,0 +1,91 @@
+{% extends "campaign_manager/base.html" %}
+
+{% block title %}{{ quest.name }} — {{ quest.campaign.name }} — QuestLog{% endblock %}
+
+{% block content %}
+
+<!-- Header -->
+<div class="page-header">
+  <div>
+    <nav class="breadcrumb">
+      <a href="{% url 'campaign_detail' pk=quest.campaign.pk %}">{{ quest.campaign.name }}</a>
+      &rsaquo; {{ quest.name }}
+    </nav>
+    <h1>{{ quest.name }}</h1>
+    <p class="page-subtitle">
+      {{ quest.campaign.name }}
+      &bull;
+      <span class="badge badge-status-{{ quest.status }}">
+        {{ quest.get_status_display }}
+      </span>
+      &bull; {{ quest.get_quest_type_display }}
+      {% if quest.value_gold %}
+        &bull; Reward: {{ quest.value_gold }} gold
+      {% endif %}
+    </p>
+  </div>
+  <div class="header-actions">
+    {% if is_dm %}
+      <a href="{% url 'quest_edit' pk=quest.pk %}" class="btn btn-secondary">
+        Edit Quest
+      </a>
+    {% endif %}
+  </div>
+</div>
+
+<!-- Quest Description -->
+{% if quest.description %}
+  <div class="card">
+    <h2>Description</h2>
+    <div class="session-summary">
+      {{ quest.description|linebreaks }}
+    </div>
+  </div>
+{% endif %}
+
+{% if quest.personal_quest_assigned %}
+  <div class="card" style="margin-top: 2rem;"> 
+    <h2>Assigned Character</h2>
+    <p>
+      <a href="{% url 'character_detail' pk=quest.personal_quest_assigned.pk %}">
+        {{ quest.personal_quest_assigned.name }}
+      </a>
+    </p>
+  </div>
+{% endif %}
+
+<!-- ─── Journal / Progress ───────────────────────────────────────── -->
+<section class="dashboard-section">
+  <div class="section-header">
+    <h2>Quest Progress</h2>
+  </div>
+
+  {% if journal_entries %}
+    <div class="encounter-list">
+      {% for entry in journal_entries %}
+        <div class="card encounter-card">
+          <div class="encounter-header">
+            <h3>Session #{{ entry.session.session_number }}</h3>
+          </div>
+          <p class="encounter-description">
+            {{ entry.progress_notes|linebreaks }}
+          </p>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="empty-state">
+      <p>No progress recorded for this quest yet.</p>
+    </div>
+  {% endif %}
+</section>
+
+
+<!-- Back link -->
+<p style="margin-top: 2rem;">
+  <a href="{% url 'campaign_detail' pk=quest.campaign.pk %}" class="btn btn-secondary">
+    &larr; Back to {{ quest.campaign.name }}
+  </a>
+</p>
+
+{% endblock %}

@@ -1,0 +1,102 @@
+{% extends "campaign_manager/base.html" %}
+
+{% block title %}{{ title }} — QuestLog{% endblock %}
+
+{% block content %}
+
+<div class="form-page">
+  <nav class="breadcrumb">
+    <a href="{% url 'campaign_list' %}">Campaigns</a>
+    {% if campaign %}
+      &rsaquo; <a href="{% url 'campaign_detail' pk=campaign.pk %}">{{ campaign.name }}</a>
+    {% endif %}
+    &rsaquo; {{ title }}
+  </nav>
+
+  <h1>{{ title }}</h1>
+
+  <div class="card form-card">
+    <form method="post">
+      {% csrf_token %}
+
+      {% if form.errors %}
+        <div class="message message-error">
+          Please correct the errors highlighted below.
+        </div>
+      {% endif %}
+
+      {% for field in form %}
+        {% if field.name != 'personal_quest_assigned' %}
+          <div class="form-group">
+            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+            {% if field.errors %}
+              <p class="field-error">{{ field.errors|join:", " }}</p>
+            {% endif %}
+            {% if field.help_text %}
+              <p class="field-help">{{ field.help_text }}</p>
+            {% endif %}
+          </div>
+        {% endif %}
+      {% endfor %}
+
+      <div class="form-group">
+        <label>Assign Character (for personal quests)</label>
+
+        {% if characters %}
+          <div class="character-list">
+            <label class="card card-link card-compact selectable-option">
+              <input
+                type="radio"
+                name="personal_quest_assigned"
+                value=""
+                {% if not form.personal_quest_assigned.value %}checked{% endif %}
+              >
+              <strong>No character selected</strong>
+              <span class="text-muted">Use this for side quests</span>
+            </label>
+
+            {% for character in characters %}
+              <label class="card card-link card-compact selectable-option">
+                <input
+                  type="radio"
+                  name="personal_quest_assigned"
+                  value="{{ character.pk }}"
+                  {% if form.personal_quest_assigned.value|stringformat:'s' == character.pk|stringformat:'s' %}checked{% endif %}
+                >
+                <strong>{{ character.name }}</strong>
+                <span class="text-muted">
+                  Lvl {{ character.level }}
+                  {{ character.get_race_display }}
+                  {{ character.get_character_class_display }}
+                </span>
+                <span class="text-muted">Player: {{ character.player.username }}</span>
+              </label>
+            {% endfor %}
+          </div>
+
+          <p class="field-help">
+            Choose a character for a personal quest, or leave it blank for a side quest.
+          </p>
+        {% else %}
+          <p class="text-muted">No characters exist in this campaign yet.</p>
+        {% endif %}
+
+        {% if form.personal_quest_assigned.errors %}
+          <p class="field-error">{{ form.personal_quest_assigned.errors|join:", " }}</p>
+        {% endif %}
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary">Save Quest</button>
+        {% if campaign %}
+          <a href="{% url 'campaign_detail' pk=campaign.pk %}" class="btn btn-secondary">Cancel</a>
+        {% else %}
+          <a href="{% url 'campaign_list' %}" class="btn btn-secondary">Cancel</a>
+        {% endif %}
+      </div>
+    </form>
+  </div>
+</div>
+
+{% endblock %}
